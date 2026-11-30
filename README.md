@@ -95,6 +95,14 @@ GazeBanner::make('gaze_banner')
     ->canTakeControl(fn() => auth()->user()->isAdmin())
 ```
 
+### Minimal Example
+A compact banner that shows only the other viewers' avatars, with their names in tooltips.
+```php
+GazeBanner::make()
+    ->minimal()
+    ->maxAvatars(5), // Optional, defaults to 4
+```
+
 ### Hiding Gaze Banner on Create Form Example
 ```php
 GazeBanner::make('gaze_banner')
@@ -196,6 +204,22 @@ Gaze::getViewerCount('any-order'); // matches GazeBanner::make()->identifier('an
 
 #### Arguments
 `fnc` - (optional, closure | bool) If the resource is lockable or not.
+
+### `->minimal($fnc)`
+
+#### Description
+`minimal` switches the banner to a compact style that shows only the other viewers' Filament avatars, with each name shown in a tooltip on hover. Avatars come from `Filament::getUserAvatarUrl()`, which respects the `HasAvatar` contract and your panel's default avatar provider. Locking and taking control work the same way: the viewer who has control gets a highlighted avatar, and a lock icon shows who has control in its tooltip.
+
+#### Arguments
+`fnc` - (optional, closure | bool) Whether to use the minimal banner style. Default is `true`.
+
+### `->maxAvatars($fnc)`
+
+#### Description
+`maxAvatars` sets how many avatars the minimal banner shows before collapsing the rest into a `+N` badge.
+
+#### Arguments
+`fnc` - (closure | int) The maximum number of avatars to show. Default is 4.
 
 ### `->canTakeControl($fnc)`
 

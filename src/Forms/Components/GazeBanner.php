@@ -6,9 +6,12 @@ use Carbon\Carbon;
 use Closure;
 use DiscoveryDesign\FilamentGaze\Gaze;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Field;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Components\Attributes\ExposedLivewireMethod;
+use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Class GazeBanner
@@ -46,6 +49,16 @@ class GazeBanner extends Field
     public bool $canTakeControl = false;
 
     public $takeControlButton = null;
+
+    /**
+     * Whether to render the compact, avatar-based banner variant.
+     */
+    public bool $isMinimal = false;
+
+    /**
+     * The maximum number of avatars shown before collapsing into a "+N" badge.
+     */
+    public int $maxAvatars = 4;
 
     protected function setUp(): void
 	{
@@ -105,6 +118,28 @@ class GazeBanner extends Field
                 $this->poll($this->pollTimer);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * Use the minimal banner variant, which shows viewer avatars
+     * in a compact single-line banner.
+     */
+    public function minimal(bool | Closure $fnc = true): static
+    {
+        $this->isMinimal = (bool) $this->evaluate($fnc);
+
+        return $this;
+    }
+
+    /**
+     * Set how many avatars the minimal variant shows before
+     * collapsing the rest into a "+N" badge.
+     */
+    public function maxAvatars(int | Closure $fnc): static
+    {
+        $this->maxAvatars = max(1, (int) $this->evaluate($fnc));
 
         return $this;
     }
@@ -250,16 +285,20 @@ class GazeBanner extends Field
 
         $user = auth()->guard($authGuard)->user();
         $displayName = 'Unknown';
+        $avatarUrl = null;
         if ($user) {
             $displayName = ($user instanceof \Filament\Models\Contracts\HasName)
                 ? $user->getFilamentName()
                 : ($user->name ?? 'Unknown');
+
+            $avatarUrl = $this->resolveAvatarUrl($user);
         }
         // Add/re-add the current user to the list
         $curViewers[] = [
             'id' => $currentUserId,
             'guard' => $authGuard,
             'name' => $displayName, // Possibly need to account for more?
+            'avatar' => $avatarUrl,
             'expires' => now()->addSeconds(max([5, $this->pollTimer * 2])),
             'has_control' => $this->isLockable && ($lockState || (count($curViewers) === 0)),
         ];
@@ -282,6 +321,19 @@ class GazeBanner extends Field
         $this->currentViewers = $curViewers;
 
         Gaze::putViewers($identifier, $curViewers, now()->addSeconds($this->pollTimer * 2));
+    }
+
+    /**
+     * Resolve the user's Filament avatar URL. This respects the HasAvatar
+     * contract and the panel's default avatar provider.
+     */
+    protected function resolveAvatarUrl($user): ?string
+    {
+        try {
+            return Filament::getUserAvatarUrl($user);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -334,6 +386,20 @@ class GazeBanner extends Field
             }
         }
 
+        // Viewers cached before avatars were tracked have no 'avatar' key,
+        // so the view falls back to initials for them.
+        $avatarViewers = $filteredViewers->values()->map(fn (array $viewer) => [
+            'name' => $viewer['name'],
+            'avatar' => $viewer['avatar'] ?? null,
+            'initials' => Str::of($viewer['name'])
+                ->explode(' ')
+                ->filter()
+                ->take(2)
+                ->map(fn ($part) => Str::upper(Str::substr($part, 0, 1)))
+                ->implode(''),
+            'has_control' => $viewer['has_control'] ?? false,
+        ]);
+
         return view('filament-gaze::forms.components.gaze-banner', [
             'show' => $filteredViewers->count() >= 1,
             'currentViewers' => $this->currentViewers,
@@ -345,6 +411,10 @@ class GazeBanner extends Field
             'canTakeControl' => $this->canTakeControl,
             'takeControlButton' => $this->takeControlButton,
             'key' => $this->getKey(),
+            'isMinimal' => $this->isMinimal,
+            'avatarViewers' => $avatarViewers->take($this->maxAvatars)->all(),
+            'avatarOverflow' => max(0, $avatarViewers->count() - $this->maxAvatars),
+            'overflowNames' => $avatarViewers->skip($this->maxAvatars)->pluck('name')->all(),
         ]);
     }
 }
