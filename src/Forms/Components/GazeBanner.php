@@ -10,7 +10,6 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Field;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Components\Attributes\ExposedLivewireMethod;
-use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -386,20 +385,6 @@ class GazeBanner extends Field
             }
         }
 
-        // Viewers cached before avatars were tracked have no 'avatar' key,
-        // so the view falls back to initials for them.
-        $avatarViewers = $filteredViewers->values()->map(fn (array $viewer) => [
-            'name' => $viewer['name'],
-            'avatar' => $viewer['avatar'] ?? null,
-            'initials' => Str::of($viewer['name'])
-                ->explode(' ')
-                ->filter()
-                ->take(2)
-                ->map(fn ($part) => Str::upper(Str::substr($part, 0, 1)))
-                ->implode(''),
-            'has_control' => $viewer['has_control'] ?? false,
-        ]);
-
         return view('filament-gaze::forms.components.gaze-banner', [
             'show' => $filteredViewers->count() >= 1,
             'currentViewers' => $this->currentViewers,
@@ -412,9 +397,8 @@ class GazeBanner extends Field
             'takeControlButton' => $this->takeControlButton,
             'key' => $this->getKey(),
             'isMinimal' => $this->isMinimal,
-            'avatarViewers' => $avatarViewers->take($this->maxAvatars)->all(),
-            'avatarOverflow' => max(0, $avatarViewers->count() - $this->maxAvatars),
-            'overflowNames' => $avatarViewers->skip($this->maxAvatars)->pluck('name')->all(),
+            'avatarViewers' => Gaze::toAvatars($filteredViewers),
+            'maxAvatars' => $this->maxAvatars,
         ]);
     }
 }

@@ -34,33 +34,10 @@
 >
     @if($show && $isMinimal)
         <div class="fi-gaze-banner-minimal">
-            <div class="fi-gaze-avatars">
-                @foreach($avatarViewers as $viewer)
-                    @if(filled($viewer['avatar']))
-                        <x-filament::avatar
-                            :src="$viewer['avatar']"
-                            :alt="$viewer['name']"
-                            size="sm"
-                            x-tooltip="{ content: {{ Js::from($viewer['name']) }}, theme: $store.theme }"
-                            @class(['fi-gaze-avatar', 'fi-gaze-avatar--control' => $isLockable && $viewer['has_control']])
-                        />
-                    @else
-                        <span
-                            aria-label="{{ $viewer['name'] }}"
-                            x-tooltip="{ content: {{ Js::from($viewer['name']) }}, theme: $store.theme }"
-                            @class(['fi-gaze-avatar', 'fi-gaze-avatar--initials', 'fi-gaze-avatar--control' => $isLockable && $viewer['has_control']])
-                        >{{ $viewer['initials'] }}</span>
-                    @endif
-                @endforeach
-
-                @if($avatarOverflow > 0)
-                    <span
-                        class="fi-gaze-avatar fi-gaze-avatar--overflow"
-                        aria-label="{{ implode(', ', $overflowNames) }}"
-                        x-tooltip="{ content: {{ Js::from(implode(', ', $overflowNames)) }}, theme: $store.theme }"
-                    >+{{ $avatarOverflow }}</span>
-                @endif
-            </div>
+            @include('filament-gaze::components.avatar-stack', [
+                'viewers' => $avatarViewers,
+                'max' => $maxAvatars,
+            ])
 
             @if($isLockable && $hasControl)
                 <span class="fi-gaze-control-text">{{ __('filament-gaze::gaze.minimal_lock_is_controller') }}</span>

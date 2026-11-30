@@ -9,6 +9,7 @@ use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /**
  * Class Gaze
@@ -108,6 +109,37 @@ final class Gaze
         }
 
         return false;
+    }
+
+    /**
+     * Map stored viewers to the data the avatar stack renders.
+     *
+     * Viewers cached before avatars were tracked have no 'avatar' key,
+     * so the view falls back to their initials.
+     *
+     * @return array<int, array{name: string, avatar: ?string, initials: string, has_control: bool}>
+     */
+    public static function toAvatars(iterable $viewers): array
+    {
+        $avatars = [];
+
+        foreach ($viewers as $viewer) {
+            $name = (string) ($viewer['name'] ?? 'Unknown');
+
+            $avatars[] = [
+                'name' => $name,
+                'avatar' => $viewer['avatar'] ?? null,
+                'initials' => Str::of($name)
+                    ->explode(' ')
+                    ->filter()
+                    ->take(2)
+                    ->map(fn ($part) => Str::upper(Str::substr($part, 0, 1)))
+                    ->implode(''),
+                'has_control' => (bool) ($viewer['has_control'] ?? false),
+            ];
+        }
+
+        return $avatars;
     }
 
     public static function getAuthGuard(): string

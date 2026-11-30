@@ -150,6 +150,15 @@ GazeColumn::make()
     ->identifier('any-order'),
 ```
 
+### Avatars Example
+Show the avatars of the people viewing each record, in the same style as the minimal banner, instead of a count.
+```php
+GazeColumn::make()
+    ->avatars()
+    ->maxAvatars(3), // Optional, defaults to 4
+```
+Tables don't refresh on their own, so add `->poll('15s')` to your table if you want the avatars to update live.
+
 ## Gaze Helper
 
 There is a helper that can be used to get/set Gaze state.

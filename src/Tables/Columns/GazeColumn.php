@@ -16,6 +16,10 @@ final class GazeColumn extends TextColumn
 
     protected string | Closure | null $identifier = null;
 
+    protected bool $hasAvatars = false;
+
+    protected int $maxAvatars = 4;
+
     public static function make(string|null $name = null): static
     {
         return parent::make($name ?? 'gaze_status');
@@ -38,6 +42,42 @@ final class GazeColumn extends TextColumn
         $this->identifier = $fnc;
 
         return $this;
+    }
+
+    /**
+     * Show the avatars of the people viewing each record, in the
+     * same style as the minimal GazeBanner, instead of a count.
+     */
+    public function avatars(bool | Closure $fnc = true): static
+    {
+        $this->hasAvatars = (bool) $this->evaluate($fnc);
+
+        $this->view($this->hasAvatars ? 'filament-gaze::tables.columns.gaze-avatars' : null);
+
+        return $this;
+    }
+
+    /**
+     * Set how many avatars are shown before collapsing the rest into a "+N" badge.
+     */
+    public function maxAvatars(int | Closure $fnc): static
+    {
+        $this->maxAvatars = max(1, (int) $this->evaluate($fnc));
+
+        return $this;
+    }
+
+    public function getMaxAvatars(): int
+    {
+        return $this->maxAvatars;
+    }
+
+    /**
+     * The viewers of a row, formatted for the avatar stack.
+     */
+    public function getAvatarViewers(?Model $record = null): array
+    {
+        return Gaze::toAvatars(Gaze::getViewers($this->getIdentifier($record), $this->excludeCurrentUser));
     }
 
     /**
