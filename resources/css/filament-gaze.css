@@ -33,3 +33,116 @@ div:has(> .gaze-banner:not(.gaze-banner--has-content)) {
 .fi-gaze-banner .button-container {
     flex-shrink: 0;
 }
+
+/* Minimal variant */
+.fi-gaze-banner-minimal {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-200);
+    background-color: var(--gray-100);
+    color: var(--gray-700);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.fi.dark .fi-gaze-banner-minimal {
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: var(--color-gray-900);
+    color: var(--gray-300);
+}
+
+/* Avatar stack, shared by the minimal banner and the avatars column */
+.fi-gaze-avatars {
+    /* The outline separating overlapping avatars should match whatever is behind them */
+    --gaze-avatar-ring: #fff;
+
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    padding-left: 0.375rem;
+}
+
+.fi.dark .fi-gaze-avatars {
+    --gaze-avatar-ring: var(--color-gray-900);
+}
+
+.fi-gaze-banner-minimal .fi-gaze-avatars {
+    --gaze-avatar-ring: var(--gray-100);
+}
+
+.fi.dark .fi-gaze-banner-minimal .fi-gaze-avatars {
+    --gaze-avatar-ring: var(--color-gray-900);
+}
+
+.fi-gaze-avatars .fi-gaze-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    min-width: 1.75rem;
+    aspect-ratio: 1 / 1;
+    margin-left: -0.375rem;
+    border-radius: 9999px;
+    object-fit: cover;
+    object-position: center;
+    box-shadow: 0 0 0 2px var(--gaze-avatar-ring);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.fi-gaze-avatars .fi-gaze-avatar--initials {
+    background-color: var(--primary-100);
+    color: var(--primary-700);
+}
+
+.fi.dark .fi-gaze-avatars .fi-gaze-avatar--initials {
+    background-color: var(--primary-900);
+    color: var(--primary-200);
+}
+
+.fi-gaze-avatars .fi-gaze-avatar--overflow {
+    background-color: var(--gray-200);
+    color: var(--gray-600);
+}
+
+.fi.dark .fi-gaze-avatars .fi-gaze-avatar--overflow {
+    background-color: var(--gray-700);
+    color: var(--gray-300);
+}
+
+/* Highlights whoever currently has control when lock() is enabled */
+.fi-gaze-avatars .fi-gaze-avatar.fi-gaze-avatar--control {
+    box-shadow: 0 0 0 2px var(--primary-500);
+}
+
+/* Avatars column: matches Filament's table cell padding */
+.fi-gaze-column-avatars {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+}
+
+.fi-gaze-banner-minimal .fi-gaze-control-text {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--gray-500);
+    font-weight: 500;
+}
+
+.fi.dark .fi-gaze-banner-minimal .fi-gaze-control-text {
+    color: var(--gray-400);
+}
+
+.fi-gaze-banner-minimal .fi-gaze-lock-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--gray-400);
+}
